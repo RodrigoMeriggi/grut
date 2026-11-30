@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRUT · Crecimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1612;--paper:#f4efe8;--side:#141210;--cream:#f7f3ec;--line:rgba(26,22,18,.12);--mute:#7d746a;--good:#1f6b45;--warn:#8d5b16;--bad:#8a3b32}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:248px 1fr;background:var(--paper);color:var(--ink);font-family:Outfit,sans-serif;font-weight:300}
+aside{background:var(--side);color:var(--cream);padding:28px 18px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{font-family:Italiana,serif;letter-spacing:.22em;font-size:28px;line-height:1}
+.brand small{display:block;margin-top:6px;font-family:Outfit,sans-serif;font-size:11px;letter-spacing:.16em;font-weight:300;opacity:.62}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{font:inherit;text-align:left;color:inherit;background:transparent;border:0;border-radius:12px;padding:11px 12px;cursor:pointer}
+nav button.on{background:var(--cream);color:var(--ink)}
+nav button:hover:not(.on){background:rgba(247,243,236,.08)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.side-foot p{margin:0;font-size:12px;line-height:1.45;opacity:.62}
+main{padding:36px 40px 64px;max-width:1180px}
+h1,h2,h3{font-family:Italiana,serif;font-weight:400;margin:0}
+h1{font-size:64px;line-height:.95;letter-spacing:-.02em}
+.lede{font-size:20px;line-height:1.45;max-width:640px;margin:14px 0 0}
+.muted{color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.job{text-align:left;background:transparent;border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;color:inherit;font:inherit;min-height:148px;transition:transform .18s ease,background .18s ease}
+.job:hover{transform:translateY(-3px);background:#fff}
+.job b{display:block;font-family:Italiana,serif;font-size:28px;font-weight:400;margin:10px 0 6px}
+.job span{display:block;color:var(--mute);line-height:1.4}
+.num{font-size:12px;letter-spacing:.16em}
+.split{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:28px;margin-top:34px;align-items:start}
+.frame{position:relative;background:#111;border-radius:22px;overflow:hidden;aspect-ratio:9/16;max-height:72vh}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;left:16px;bottom:16px;background:#fff;color:#111;border:0;border-radius:999px;padding:12px 18px;font:inherit;cursor:pointer}
+.meta h2{font-size:40px;line-height:1}
+.chip{display:inline-block;border-radius:999px;padding:5px 10px;font-size:12px;letter-spacing:.04em;background:#fff;border:1px solid var(--line);margin-bottom:12px}
+.chip.good{color:var(--good);border-color:#cfe3d6}
+.chip.wait{color:var(--warn);border-color:#ead7b8}
+.chip.look{color:var(--ink)}
+.strip{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 18px;scroll-snap-type:x mandatory}
+.strip button{flex:0 0 108px;scroll-snap-align:start;border:0;padding:0;background:transparent;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.strip img{width:108px;height:168px;object-fit:cover;border-radius:14px;background:#111;display:block}
+.strip button.on img{outline:2px solid var(--ink);outline-offset:3px}
+.strip small{display:block;margin-top:6px;color:var(--mute);font-size:11px}
+.switch{display:flex;justify-content:space-between;gap:18px;align-items:center;background:#fff;border-radius:18px;padding:16px 18px;margin-top:18px}
+.switch button{font:inherit;border-radius:999px;border:0;padding:10px 14px;cursor:pointer;background:var(--ink);color:var(--cream)}
+.cards{display:grid;gap:12px;margin-top:22px}
+.note{background:#fff;border-radius:18px;padding:18px 18px 14px;border:1px solid transparent}
+.note header{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.note h3{font-size:28px;line-height:1.05}
+.src{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button,select,input{font:inherit}
+.acts button,.plain{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;cursor:pointer}
+.acts button.solid,.solid{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.studio{display:grid;grid-template-columns:280px 1fr;gap:28px;align-items:start}
+.panel{background:#fff;border-radius:18px;padding:16px}
+label{display:block;margin:12px 0;font-size:14px}
+select,input[type=number]{width:100%;margin-top:6px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer}
+.reel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.tile{border:0;padding:0;background:transparent;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.tile img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#111;display:block}
+.tile.on img{outline:2px solid var(--ink);outline-offset:3px}
+.tabs{display:flex;gap:8px;margin:18px 0}
+.tabs button{border:0;background:transparent;border-bottom:1px solid transparent;border-radius:0;padding:8px 0;margin-right:16px;cursor:pointer;font:inherit}
+.tabs button.on{border-color:var(--ink)}
+.log{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.log time{color:var(--mute);min-width:118px}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--cream);border-radius:999px;padding:12px 16px;opacity:0;transform:translateY(8px);transition:.25s ease;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+.busy{margin-top:10px}
+a{color:inherit}
+@media(max-width:980px){
+  body{grid-template-columns:1fr}
+  aside{position:relative;height:auto}
+  nav{flex-direction:row;flex-wrap:wrap}
+  main{padding:24px 16px 48px}
+  h1{font-size:46px}
+  .row,.split,.studio{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">GRUT<small>EN ESTA MAC</small></div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+    <button id="refreshBtn" class="solid">Actualizar</button>
+    <p>A las 9 publica un reel solo. Este botón no publica.</p>
+  </div>
+</aside>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+const NAV = [
+  ["hoy","Hoy"],
+  ["reels","Reels"],
+  ["leer","Leyó"],
+  ["ritmo","Ritmo"],
+  ["fuentes","Fuentes"],
+  ["cuenta","La cuenta"]
+];
+const LOOKS = {
+  "halter-lima":"Lime Halter","kimono-palma":"Palm Kimono","lazo-marfil":"Ivory Sash",
+  "m-abrigo-marfil":"Ivory Coat","hombro-bordo":"Burgundy Shoulder","m-abrigo-bosque":"Forest Coat",
+  "acc2027/mirage":"Vertige"
+};
+const STYLES = [
+  ["atelier","Atelier","Dos fotos, acercamiento suave, 12 segundos."],
+  ["detail","Detalle","Se acerca a la prenda, 10 segundos."],
+  ["editorial","Editorial","Una foto, se aleja, 8 segundos."],
+  ["sequence","Secuencia","Tres fotos con un paneo, 14 segundos."]
+];
+let state = {};
+let collections = [];
+let permissions = null;
+let current = "hoy";
+let picked = null;
+let playingId = null;
+let busy = "";
+let cuenta = "permisos";
+let focusAction = null;
+
+const nav = document.getElementById("nav");
+NAV.forEach(([id,label]) => {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.dataset.nav = id;
+  b.onclick = () => show(id);
+  nav.appendChild(b);
+});
+document.getElementById("refreshBtn").onclick = () => act("Leyendo revistas y anotando seguidores…", () => api("/api/run", {}));
+
+function h(tag, text, className){
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+async function api(path, body){
+  const res = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "No se pudo completar.");
+  return data;
+}
+function toast(text){
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("on"), 2600);
+}
+async function act(label, fn){
+  busy = label;
+  show(current);
+  try {
+    state = await fn();
+    toast("Listo");
+  } catch (e) {
+    toast(e.message || "No se pudo");
+  }
+  busy = "";
+  show(current);
+}
+function when(iso){
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("es-AR", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+}
+function plain(message){
+  const text = message || "";
+  if (text.includes("publicado")) return "subió un reel a Instagram.";
+  if (text.includes("Investigación")) return "leyó las revistas y armó notas para vos.";
+  if (text.includes("Corrida")) return "anotó los seguidores y renovó las notas.";
+  if (text.includes("approved")) return "dejó un reel aprobado, sin subirlo.";
+  if (text.includes("rejected")) return "descartó un reel.";
+  if (text.includes("vista previa") || text.includes("regenerado")) return "armó un video para mirar.";
+  if (text.includes("pausa")) return "frenó las fotos del catálogo.";
+  if (text.includes("habilitada")) return "volvió a habilitar el catálogo.";
+  if (text.includes("Frecuencia")) return "cambió el ritmo.";
+  if (text.includes("Agente paused")) return "se pausó.";
+  if (text.includes("Agente active")) return "quedó encendido.";
+  return text;
+}
+function lookName(path){
+  const rel = String(path || "").split("assets/").pop().replace(/\.[^.]+$/, "");
+  const file = rel.split("/").pop();
+  return LOOKS[rel] || LOOKS[file] || file.replace(/[-_]/g, " ");
+}
+function reelTitle(reel){
+  const names = (reel.images || []).map(lookName).filter(Boolean);
+  return names.length ? names.join(" y ") : reel.collection;
+}
+function reelState(reel){
+  if (reel.status === "published") return ["En Instagram", "good"];
+  if (reel.status === "approved") return ["Aprobado, sin subir", "wait"];
+  if (reel.status === "rejected") return ["Descartado", "look"];
+  return ["Para mirar", "look"];
+}
+function visibleReels(){
+  return (state.reels || []).filter(reel => reel.status !== "rejected");
+}
+function chosen(){
+  const list = visibleReels();
+  return list.find(reel => reel.id === picked) || list.find(reel => reel.status === "published") || list[0] || null;
+}
+function pending(){
+  return (state.actions || []).filter(item => item.status === "pending");
+}
+function show(id){
+  current = id;
+  [...nav.children].forEach(button => button.classList.toggle("on", button.dataset.nav === id));
+  document.getElementById("app").replaceChildren(views[id]());
+  window.scrollTo(0, 0);
+}
+
+function job(number, title, text, go){
+  const button = h("button", "", "job");
+  button.append(h("span", number, "num"), h("b", title), h("span", text));
+  button.onclick = go;
+  return button;
+}
+function poster(reel){
+  const img = document.createElement("img");
+  img.src = "/" + reel.file.replace(/\.mp4$/, ".jpg");
+  img.alt = reelTitle(reel);
+  return img;
+}
+function stage(reel){
+  const frame = h("div", "", "frame");
+  if (playingId === reel.id) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.src = "/" + reel.file;
+    frame.appendChild(video);
+  } else {
+    frame.appendChild(poster(reel));
+    const play = h("button", "Ver", "play");
+    play.onclick = () => { playingId = reel.id; show(current); };
+    frame.appendChild(play);
+  }
+  return frame;
+}
+function filmstrip(list){
+  const strip = h("div", "", "strip");
+  list.forEach(reel => {
+    const button = document.createElement("button");
+    if (chosen() && chosen().id === reel.id) button.className = "on";
+    button.append(poster(reel), h("small", reelState(reel)[0]));
+    button.onclick = () => { picked = reel.id; playingId = null; show(current); };
+    strip.appendChild(button);
+  });
+  return strip;
+}
+function linkBtn(text, href){
+  const a = document.createElement("a");
+  a.className = "plain";
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noreferrer";
+  a.textContent = text;
+  return a;
+}
+
+const views = {
+  hoy(){
+    const box = h("section");
+    const paused = state.publishing === "paused";
+    const last = (state.metrics || [])[0];
+    const followers = last && last.ok ? String(last.followers) : "sin lectura";
+    const published = (state.reels || []).filter(reel => reel.status === "published").length;
+    const waiting = (state.reels || []).filter(reel => reel.status === "approved").length;
+    box.appendChild(h("h1", "Hoy"));
+    box.appendChild(h("p", "Todos los días a las 9, en GitHub, publica un reel. Esta Mac puede estar apagada. No hay notas para leer ni reels para aprobar.", "lede"));
+    if (busy) box.appendChild(h("p", busy, "busy"));
+    const row = h("div", "", "row");
+    row.append(
+      job("01", paused ? "Catálogo frenado" : "Catálogo activo", paused ? "Las fotos de producto no se están subiendo." : "El publicador puede volver a subir fotos.", () => document.getElementById("pauseSwitch").scrollIntoView({behavior:"smooth"})),
+      job("02", published + " en Instagram", waiting ? waiting + " aprobado, todavía en esta Mac." : "Los reels se ven acá y en la cuenta.", () => show("reels")),
+      job("03", "Las revistas ya están leídas", "Quedaron guardadas. No hay que abrirlas ni comentar.", () => show("leer"))
+    );
+    box.appendChild(row);
+    const reel = chosen();
+    if (reel) {
+      const split = h("div", "", "split");
+      split.appendChild(stage(reel));
+      const meta = h("div", "", "meta");
+      const [label, kind] = reelState(reel);
+      meta.append(h("span", label, "chip " + kind), h("h2", reelTitle(reel)), h("p", reel.seconds + " segundos · sin música · " + reel.collection, "muted"));
+      if (reel.permalink) meta.appendChild(linkBtn("Abrir en Instagram", reel.permalink));
+      else if (reel.status === "approved") meta.appendChild(h("p", "Está aprobado en esta Mac. Aprobar no lo sube. Si lo querés en la cuenta, decímelo.", "muted"));
+      else meta.appendChild(h("p", "Es una vista previa. Mirá el video y decime si lo guardamos.", "muted"));
+      const go = h("button", "Ir a los reels", "plain");
+      go.style.marginTop = "14px";
+      go.onclick = () => show("reels");
+      meta.appendChild(go);
+      split.appendChild(meta);
+      box.appendChild(split);
+      box.appendChild(filmstrip(visibleReels()));
+    }
+    const lastLog = (state.logs || [])[0];
+    const doing = state.agent === "active"
+      ? "Está encendido y quieto." + (lastLog ? " Lo último, " + when(lastLog.at) + ": " + plain(lastLog.message) : "")
+      : "Está pausado. No busca notas ni anota seguidores.";
+    box.appendChild(h("p", doing));
+    box.appendChild(h("p", "Seguidores reales: " + followers + (last && last.ok ? ", leídos el " + when(last.at) + "." : "."), "muted"));
+    const sw = h("div", "", "switch");
+    sw.id = "pauseSwitch";
+    sw.appendChild(h("div")).append(
+      h("strong", paused ? "Las fotos del catálogo están frenadas." : "El catálogo puede publicar."),
+      h("p", "No borra lo que ya está en Instagram.", "muted")
+    );
+    const toggle = h("button", paused ? "Seguir en pausa" : "Frenar el catálogo");
+    if (!paused) toggle.className = "solid";
+    toggle.onclick = async () => {
+      const isPaused = state.publishing === "paused";
+      if (isPaused && !confirm("Esto vuelve a subir fotos del catálogo. ¿Seguimos?")) return;
+      await act(isPaused ? "Reanudando el catálogo…" : "Frenando el catálogo…", () => api("/api/publishing", {paused:!isPaused}));
+    };
+    if (paused) toggle.textContent = "Reanudar catálogo";
+    sw.appendChild(toggle);
+    box.appendChild(sw);
+    return box;
+  },
+  reels(){
+    const box = h("section");
+    box.appendChild(h("h1", "Reels"));
+    box.appendChild(h("p", "El de cada mañana se publica solo. Estos son los que ya existen.", "lede"));
+    if (busy) box.appendChild(h("p", busy, "busy"));
+    const reel = chosen();
+    if (reel) {
+      const split = h("div", "", "split");
+      split.appendChild(stage(reel));
+      const meta = h("div", "", "meta");
+      const [label, kind] = reelState(reel);
+      meta.append(h("span", label, "chip " + kind), h("h2", reelTitle(reel)));
+      const acts = h("div", "", "acts");
+      if (reel.permalink) acts.appendChild(linkBtn("Abrir en Instagram", reel.permalink));
+      if (reel.status !== "published") {
+        const ok = h("button", "Aprobar", "solid");
+        ok.onclick = () => act("Guardando…", () => api("/api/reel/decision", {id:reel.id, decision:"approved"}));
+        const no = h("button", "Descartar");
+        no.onclick = () => act("Descartando…", () => api("/api/reel/decision", {id:reel.id, decision:"rejected"}));
+        const again = h("button", "Hacer otro");
+        again.onclick = () => {
+          const nextStyle = (document.getElementById("stylePick") || {}).value || reel.style;
+          act("Armando otro video…", async () => {
+            const data = await api("/api/reel/decision", {id:reel.id, decision:"regenerate", style:nextStyle});
+            const fresh = (data.reels || [])[0];
+            if (fresh) { picked = fresh.id; playingId = null; }
+            return data;
+          });
+        };
+        acts.append(ok, no, again);
+      }
+      meta.appendChild(acts);
+      if (reel.status !== "published") meta.appendChild(h("p", "Aprobar no publica el video.", "muted"));
+      split.appendChild(meta);
+      box.appendChild(split);
+    }
+    const grid = h("div", "", "reel-grid");
+    (state.reels || []).forEach(item => {
+      const tile = document.createElement("button");
+      tile.className = "tile" + (reel && item.id === reel.id ? " on" : "");
+      tile.append(poster(item), h("small", reelTitle(item) + " · " + reelState(item)[0]));
+      tile.onclick = () => { picked = item.id; playingId = item.status === "rejected" ? null : playingId; if (item.id !== playingId) playingId = null; show("reels"); };
+      grid.appendChild(tile);
+    });
+    box.appendChild(grid);
+    const form = h("div", "", "panel");
+    form.style.marginTop = "22px";
+    form.appendChild(h("h2", "Armar uno nuevo"));
+    const collection = document.createElement("select");
+    collections.forEach(item => {
+      const o = document.createElement("option");
+      o.value = item.id;
+      o.textContent = item.id + " · " + item.images + " fotos";
+      collection.appendChild(o);
+    });
+    const style = document.createElement("select");
+    style.id = "stylePick";
+    STYLES.forEach(([id,name]) => {
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = name;
+      style.appendChild(o);
+    });
+    const hint = h("p", STYLES[0][2], "muted");
+    style.onchange = () => { hint.textContent = STYLES.find(item => item[0] === style.value)[2]; };
+    const lab1 = h("label", "Colección"); lab1.appendChild(collection);
+    const lab2 = h("label", "Estilo"); lab2.appendChild(style);
+    const go = h("button", "Generar reel", "solid");
+    go.onclick = () => act("Armando el video. Tarda unos segundos y no se publica.", async () => {
+      const data = await api("/api/reel", {collection:collection.value, style:style.value});
+      const fresh = (data.reels || [])[0];
+      if (fresh) { picked = fresh.id; playingId = null; }
+      return data;
+    });
+    form.append(lab1, lab2, hint, go);
+    box.appendChild(form);
+    return box;
+  },
+  leer(){
+    const box = h("section");
+    box.appendChild(h("h1", "Leyó"));
+    box.appendChild(h("p", "Esto ya lo hizo el agente. No hay que leerlas ni comentar. Instagram no deja que una app comente, siga o dé me gusta en otras cuentas.", "lede"));
+    if (busy) box.appendChild(h("p", busy, "busy"));
+    const list = (state.actions || []).filter(item => item.status !== "rejected");
+    const cards = h("div", "", "cards");
+    list.forEach(action => {
+      const card = h("article", "", "note");
+      card.append(h("span", action.source || "Fuente", "src"), h("h3", action.title || action.link), h("p", action.link, "muted"));
+      cards.appendChild(card);
+    });
+    box.appendChild(cards);
+    if (!list.length) box.appendChild(h("p", "Todavía no hay una lectura guardada.", "muted"));
+    return box;
+  },
+  ritmo(){
+    const box = h("section");
+    const cadence = state.cadence;
+    box.appendChild(h("h1", "Ritmo"));
+    box.appendChild(h("p", "Un reel por día, publicado solo a las 9. El catálogo de fotos sigue frenado.", "lede"));
+    const panel = h("div", "", "panel");
+    [["reels_per_day","Reels por día"],["carousels_per_week","Carruseles por semana"],["editorials_per_week","Editoriales por semana"]].forEach(([key,label]) => {
+      const line = h("div", "", "stepper");
+      line.appendChild(h("span", label));
+      const controls = h("div");
+      const value = h("strong", String(cadence[key]));
+      value.style.margin = "0 12px";
+      const minus = h("button", "−");
+      const plus = h("button", "+");
+      const send = next => act("Guardando el ritmo…", () => api("/api/cadence", {[key]: next}));
+      minus.onclick = () => send(Math.max(0, cadence[key] - 1));
+      plus.onclick = () => send(Math.min(14, cadence[key] + 1));
+      controls.append(minus, value, plus);
+      line.appendChild(controls);
+      panel.appendChild(line);
+    });
+    box.appendChild(panel);
+    box.appendChild(h("p", "Los textos nuevos van en inglés. Las historias, solo cuando haya una pieza que sirva. Las fotos ya publicadas no se archivan.", "muted"));
+    const cycle = h("button", "Empezar un ciclo de 7 días", "plain");
+    cycle.style.marginTop = "8px";
+    cycle.onclick = () => act("Anotando el punto de partida…", () => api("/api/experiment", {}));
+    box.appendChild(cycle);
+    (state.experiments || []).forEach(item => {
+      box.appendChild(h("p", when(item.started_at) + " · " + (item.followers ?? "sin lectura") + " seguidores al inicio. " + item.note, "muted"));
+    });
+    return box;
+  },
+  fuentes(){
+    const box = h("section");
+    box.appendChild(h("h1", "Fuentes"));
+    box.appendChild(h("p", "Páginas públicas que sí se leyeron. Si una falla, queda anotada y no se inventa.", "lede"));
+    const cards = h("div", "", "cards");
+    (state.research || []).forEach(row => {
+      const card = h("article", "", "note");
+      card.append(h("span", row.ok ? "Leída" : "No se pudo leer", "src"), h("h3", row.source));
+      card.appendChild(h("p", row.ok ? row.links + " enlaces en " + row.url : row.error));
+      if (row.url) card.appendChild(linkBtn("Abrir fuente", row.url));
+      cards.appendChild(card);
+    });
+    box.appendChild(cards);
+    if (!(state.research || []).length) box.appendChild(h("p", "Todavía no hubo una lectura.", "muted"));
+    const profiles = (state.actions || []).filter(item => item.instagram_profile);
+    box.appendChild(h("h2", "Cuentas citadas"));
+    if (!profiles.length) box.appendChild(h("p", "En estas notas no apareció un perfil de Instagram. No se inventan cuentas.", "muted"));
+    profiles.forEach(item => {
+      const card = h("article", "", "note");
+      card.append(h("h3", item.instagram_profile), h("p", "Citado en " + item.source + "."));
+      card.appendChild(linkBtn("Abrir perfil", item.instagram_profile));
+      box.appendChild(card);
+    });
+    return box;
+  },
+  cuenta(){
+    const box = h("section");
+    box.appendChild(h("h1", "La cuenta"));
+    const tabs = h("div", "", "tabs");
+    [["permisos","Permisos"],["seguidores","Seguidores"],["ajustes","Ajustes"],["historial","Historial"]].forEach(([id,label]) => {
+      const b = h("button", label);
+      if (cuenta === id) b.className = "on";
+      b.onclick = () => { cuenta = id; show("cuenta"); };
+      tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+    if (cuenta === "permisos") {
+      const lines = permissions ? [
+        ["La cuenta propia", permissions.instagram_basic, "Puede leer el perfil y publicar."],
+        ["Alcance y visitas", permissions.insights, "Hace falta un permiso nuevo en el token."],
+        ["Otras cuentas", permissions.business_discovery, "Hoy Instagram lo niega."],
+        ["Mensajes de cualquier cliente", permissions.messages_real_people, "Pide verificación de un negocio inscripto. Una marca sin CUIT no tiene ese documento."]
+      ] : [["Comprobando", "…", "Estoy consultando los permisos reales."]];
+      lines.forEach(([name, value, note]) => {
+        const card = h("article", "", "note");
+        card.append(h("span", String(value), "src"), h("h3", name), h("p", note, "muted"));
+        box.appendChild(card);
+      });
+    }
+    if (cuenta === "seguidores") {
+      box.appendChild(h("p", "Solo el total que devuelve Instagram. El alcance no está disponible.", "muted"));
+      (state.metrics || []).forEach(point => {
+        const row = h("div", "", "log");
+        row.append(h("time", when(point.at)), h("span", point.ok ? point.followers + " seguidores" : point.error));
+        box.appendChild(row);
+      });
+      if (!(state.metrics || []).length) box.appendChild(h("p", "Actualizar anota la primera lectura."));
+    }
+    if (cuenta === "ajustes") {
+      const names = {
+        research:"Buscar notas", metrics:"Anotar seguidores", reels:"Reels",
+        publish_catalog:"Catálogo", comment_others:"Comentar en otras cuentas",
+        follow:"Seguir cuentas", like:"Dar me gusta", dm_first:"Escribir primero"
+      };
+      Object.entries(state.autonomy || {}).forEach(([key,value]) => {
+        const card = h("article", "", "note");
+        card.append(h("h3", names[key] || key), h("p", value === "manual" ? "Lo hacés vos." : value === "approval" ? "Se prepara y espera tu ok." : value === "paused" ? "Frenado." : "Lo puede hacer solo, sin publicar.", "muted"));
+        box.appendChild(card);
+      });
+      const pauseAgent = h("button", state.agent === "active" ? "Pausar el agente" : "Activar el agente", "plain");
+      pauseAgent.onclick = () => act("Cambiando el agente…", () => api("/api/agent", {status: state.agent === "active" ? "paused" : "active"}));
+      box.appendChild(pauseAgent);
+      box.appendChild(h("p", "La corrida de las 9:00 está escrita y no está instalada. No usa un modelo de pago.", "muted"));
+    }
+    if (cuenta === "historial") {
+      (state.logs || []).slice(0, 40).forEach(row => {
+        const line = h("div", "", "log");
+        line.append(h("time", when(row.at)), h("span", plain(row.message)));
+        box.appendChild(line);
+      });
+    }
+    return box;
+  }
+};
+
+async function boot(){
+  state = await api("/api/state");
+  show("hoy");
+  api("/api/collections").then(info => { collections = info.collections || []; if (current === "reels") show("reels"); });
+  api("/api/permissions").then(info => { permissions = info; if (current === "cuenta") show("cuenta"); }).catch(() => {});
+}
+boot();
+</script>
+</body>
+</html>

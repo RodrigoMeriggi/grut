@@ -1,8 +1,13 @@
 .DS_Store
 instagram/.env
 instagram/.venv/
+instagram-ai/.env
+instagram-ai/node_modules/
 instagram/posts.csv
 instagram/publish_log.jsonl
 instagram/staging/
+instagram/growth/state.json
+instagram/growth/output/
+instagram/growth/daily.log
 __pycache__/
 *.pyc
