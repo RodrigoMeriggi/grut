@@ -4,7 +4,8 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -19,25 +20,31 @@ def _quiet(error: BaseException) -> str:
     return text[:400]
 
 
+def _moment(raw: str):
+    text = (raw or "").replace("Z", "+00:00")
+    if text.endswith("+0000"):
+        text = text[:-5] + "+00:00"
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment
+
+
 def _already_posted(cfg: dict) -> bool:
     page = ig_publish._graph(
         cfg, "GET", f"{cfg['user_id']}/media",
         params={"fields": "media_product_type,timestamp", "limit": "20"},
     )
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=20)
+    zone = ZoneInfo("America/Argentina/Buenos_Aires")
+    today = datetime.now(zone).date()
     for item in page.get("data") or []:
         if item.get("media_product_type") != "REELS":
             continue
-        raw = (item.get("timestamp") or "").replace("Z", "+00:00")
-        if raw.endswith("+0000"):
-            raw = raw[:-5] + "+00:00"
-        try:
-            moment = datetime.fromisoformat(raw)
-        except ValueError:
-            continue
-        if moment.tzinfo is None:
-            moment = moment.replace(tzinfo=timezone.utc)
-        if moment >= cutoff:
+        moment = _moment(item.get("timestamp") or "")
+        if moment and moment.astimezone(zone).date() == today:
             return True
     return False
 
@@ -59,7 +66,7 @@ def main() -> int:
             print("ya hay un reel de las últimas 20 horas")
             return 0
         styles = ["atelier", "detail", "editorial", "sequence"]
-        day = datetime.now(timezone.utc).toordinal()
+        day = datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).toordinal()
         style = styles[day % len(styles)]
         need = reels.STYLES[style]["images"]
         options = [item["id"] for item in reels.collections() if item["images"] >= need]
