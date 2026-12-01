@@ -25,6 +25,7 @@ STYLES = {
     "detail": {"seconds": 10, "images": 2, "motion": "detail"},
     "editorial": {"seconds": 8, "images": 1, "motion": "zoom-out"},
     "sequence": {"seconds": 14, "images": 3, "motion": "pan"},
+    "hook": {"seconds": 9, "images": 1, "motion": "hook"},
 }
 
 
@@ -76,6 +77,8 @@ def _motion(kind: str, frames: int, index: int) -> str:
         zoom = "1.22" if index == 0 else "min(1.05+0.001*on,1.16)"
     elif kind == "pan":
         zoom = "1.12"
+    elif kind == "hook":
+        zoom = "min(1.12+0.0007*on,1.2)"
     else:
         zoom = "min(1.0+0.001*on,1.16)"
     y = "ih*0.18-(ih/zoom/2)" if kind == "detail" and index == 0 else "ih/2-(ih/zoom/2)"
@@ -86,7 +89,7 @@ def _motion(kind: str, frames: int, index: int) -> str:
     )
 
 
-def render(collection: str, style: str, salt: str = "") -> dict:
+def render(collection: str, style: str, salt: str = "", images=None, title: str = "") -> dict:
     binary = ffmpeg_bin()
     if not binary:
         raise RuntimeError("FFmpeg no está instalado en esta Mac.")
@@ -94,7 +97,7 @@ def render(collection: str, style: str, salt: str = "") -> dict:
     folder = ASSETS / collection
     if not folder.is_dir():
         raise FileNotFoundError(f"No existe la colección {collection}")
-    images = _pick(folder, spec["images"], salt or style)
+    images = [Path(item).resolve() for item in (images or _pick(folder, spec["images"], salt or style))]
     seconds = spec["seconds"]
     if not 7 <= seconds <= 15:
         raise ValueError("La duración tiene que quedar entre 7 y 15 segundos.")
@@ -117,7 +120,7 @@ def render(collection: str, style: str, salt: str = "") -> dict:
     final = OUTPUT / f"{reel_id}.mp4"
     if len(parts) == 1:
         clip = parts[0]
-        _brand(binary, clip, final)
+        _brand(binary, clip, final, title)
         clip.unlink(missing_ok=True)
     else:
         concat = OUTPUT / f"{reel_id}.txt"
@@ -132,7 +135,7 @@ def render(collection: str, style: str, salt: str = "") -> dict:
             part.unlink(missing_ok=True)
         if run.returncode != 0:
             raise RuntimeError((run.stderr or "no se pudo unir el reel")[-500:])
-        _brand(binary, joined, final)
+        _brand(binary, joined, final, title)
         joined.unlink(missing_ok=True)
     poster = OUTPUT / f"{reel_id}.jpg"
     subprocess.run(
@@ -151,19 +154,83 @@ def render(collection: str, style: str, salt: str = "") -> dict:
     }
 
 
-def _brand(binary: str, source: Path, target: Path) -> None:
+def _has_drawtext(binary: str) -> bool:
+    run = subprocess.run([binary, "-filters"], capture_output=True, text=True)
+    return "drawtext" in run.stdout
+
+
+def _brand(binary: str, source: Path, target: Path, title: str = "") -> None:
     font = _font()
-    if not font:
-        source.replace(target)
+    line = title.strip()
+    if font and _has_drawtext(binary) and _brand_drawtext(binary, source, target, font, line):
         return
-    draw = (
+    if font and _brand_overlay(binary, source, target, font, line):
+        return
+    if line:
+        raise RuntimeError("No se pudo escribir la frase del reel.")
+    source.replace(target)
+
+
+def _brand_drawtext(binary: str, source: Path, target: Path, font: str, title: str) -> bool:
+    filters = [
         "drawtext="
         f"fontfile='{font}':text='GRUT':fontsize=34:fontcolor=white@0.82:"
         "x=(w-text_w)/2:y=h-140"
-    )
+    ]
+    hook = None
+    if title:
+        hook = source.with_suffix(".hook.txt")
+        hook.write_text(title + "\n", encoding="utf-8")
+        filters.append(
+            "drawtext="
+            f"fontfile='{font}':textfile='{hook}':fontsize=62:fontcolor=white:"
+            "borderw=2:bordercolor=black@0.55:"
+            "x=(w-text_w)/2:y=240:enable='lt(t\\,2.5)'"
+        )
     run = subprocess.run(
-        [binary, "-y", "-i", str(source), "-vf", draw, "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)],
+        [binary, "-y", "-i", str(source), "-vf", ",".join(filters), "-an",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(target)],
         capture_output=True, text=True,
     )
-    if run.returncode != 0:
-        source.replace(target)
+    if hook:
+        hook.unlink(missing_ok=True)
+    return run.returncode == 0 and target.exists()
+
+
+def _brand_overlay(binary: str, source: Path, target: Path, font: str, title: str) -> bool:
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    logo = source.with_suffix(".logo.png")
+    hook = source.with_suffix(".hook.png") if title else None
+    try:
+        _label(Image, ImageDraw, ImageFont, font, "GRUT", 34, 1680).save(logo)
+        inputs = [binary, "-y", "-i", str(source), "-i", str(logo)]
+        graph = "[0:v][1:v]overlay=0:0"
+        if hook:
+            _label(Image, ImageDraw, ImageFont, font, title, 62, 240).save(hook)
+            inputs.extend(["-i", str(hook)])
+            graph = "[0:v][2:v]overlay=0:0:enable='lt(t\\,2.5)'[base];[base][1:v]overlay=0:0"
+        run = subprocess.run(
+            inputs + ["-filter_complex", graph, "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                      "-movflags", "+faststart", str(target)],
+            capture_output=True, text=True,
+        )
+        return run.returncode == 0 and target.exists()
+    finally:
+        logo.unlink(missing_ok=True)
+        if hook:
+            hook.unlink(missing_ok=True)
+
+
+def _label(image_mod, draw_mod, font_mod, font: str, text: str, size: int, top: int):
+    canvas = image_mod.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    pen = draw_mod.Draw(canvas)
+    face = font_mod.truetype(font, size)
+    box = pen.textbbox((0, 0), text, font=face)
+    pen.text(
+        ((1080 - (box[2] - box[0])) // 2, top), text, font=face,
+        fill=(255, 255, 255, 235), stroke_width=3, stroke_fill=(0, 0, 0, 160),
+    )
+    return canvas
